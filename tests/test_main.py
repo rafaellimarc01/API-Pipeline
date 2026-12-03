@@ -44,3 +44,13 @@ def test_get_missing_item_returns_404():
 def test_create_item_invalid_payload_returns_422():
     r = client.post("/items", json={"name": "Sem preço"})
     assert r.status_code == 422
+
+
+def test_docs_hides_version_and_oas_badges():
+    r = client.get("/docs")
+    assert r.status_code == 200
+    assert "swagger-ui" in r.text
+    # Os selos de versão ("0.1.0") e de especificação ("OAS 3.1") ficam
+    # dentro de <small> no título do Swagger UI; a página deve escondê-los.
+    assert ".swagger-ui .info .title small" in r.text
+    assert "display: none" in r.text
